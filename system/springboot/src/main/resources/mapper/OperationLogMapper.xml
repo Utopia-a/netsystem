@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.OperationLogMapper">
+
+    <resultMap id="logResultMap" type="com.example.entity.OperationLog">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="role" column="role"/>
+        <result property="action" column="action"/>
+        <result property="module" column="module"/>
+        <result property="detail" column="detail"/>
+        <result property="ip" column="ip"/>
+        <result property="result" column="result"/>
+        <result property="extra" column="extra"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.example.entity.OperationLog" useGeneratedKeys="true" keyProperty="id">
+        insert into operation_log (user_id, role, action, module, detail, ip, result, extra, create_time)
+        values (#{userId}, #{role}, #{action}, #{module}, #{detail}, #{ip}, #{result}, #{extra}, #{createTime})
+    </insert>
+
+    <select id="selectAll" resultMap="logResultMap">
+        select id, user_id, role, action, module, detail, ip, result, extra, create_time
+        from operation_log
+        <where>
+            <if test="role != null and role != ''">
+                and role = #{role}
+            </if>
+            <if test="action != null and action != ''">
+                and action like concat('%', #{action}, '%')
+            </if>
+            <if test="module != null and module != ''">
+                and module = #{module}
+            </if>
+            <if test="userId != null">
+                and user_id = #{userId}
+            </if>
+            <if test="result != null and result != ''">
+                and result = #{result}
+            </if>
+            <if test="startTime != null and startTime != ''">
+                and create_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                and create_time &lt;= #{endTime}
+            </if>
+        </where>
+        order by create_time desc, id desc
+    </select>
+
+</mapper>
+
+

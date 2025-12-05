@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.UserMapper">
+
+    <resultMap id="userResultMap" type="com.example.entity.User">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="password" column="password"/>
+        <result property="name" column="name"/>
+        <result property="avatar" column="avatar"/>
+        <result property="role" column="role"/>
+        <result property="phone" column="phone"/>
+        <result property="email" column="email"/>
+        <result property="dorm" column="dorm"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <sql id="baseColumn">
+        id, username, password, name, avatar, role, phone, email, dorm, status, create_time
+    </sql>
+
+    <select id="selectAll" resultMap="userResultMap">
+        select
+        <include refid="baseColumn"/>
+        from sys_user
+        <where>
+            <if test="username != null and username != ''">
+                and username like concat('%', #{username}, '%')
+            </if>
+            <if test="name != null and name != ''">
+                and name like concat('%', #{name}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                and phone like concat('%', #{phone}, '%')
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectById" resultMap="userResultMap">
+        select
+        <include refid="baseColumn"/>
+        from sys_user
+        where id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.example.entity.User" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_user (username, password, name, avatar, role, phone, email, dorm, status, create_time)
+        values (#{username}, #{password}, #{name}, #{avatar}, #{role}, #{phone}, #{email}, #{dorm}, #{status}, #{createTime})
+    </insert>
+
+    <insert id="batchInsert">
+        insert into sys_user (username, password, name, avatar, role, phone, email, dorm, status, create_time)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.username}, #{item.password}, #{item.name}, #{item.avatar}, #{item.role},
+             #{item.phone}, #{item.email}, #{item.dorm}, #{item.status}, #{item.createTime})
+        </foreach>
+    </insert>
+
+    <update id="updateById" parameterType="com.example.entity.User">
+        update sys_user
+        set username = #{username},
+            name = #{name},
+            avatar = #{avatar},
+            phone = #{phone},
+            email = #{email},
+            dorm = #{dorm},
+            status = #{status}
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Integer">
+        delete from sys_user where id = #{id}
+    </delete>
+
+</mapper>
+
+

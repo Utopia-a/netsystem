@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.UserPackageMapper">
+
+    <resultMap id="userPackageResultMap" type="com.example.entity.UserPackage">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="packageId" column="package_id"/>
+        <result property="packageName" column="package_name"/>
+        <result property="bandwidth" column="bandwidth"/>
+        <result property="trafficLimit" column="traffic_limit"/>
+        <result property="price" column="price"/>
+        <result property="status" column="status"/>
+        <result property="startTime" column="start_time"/>
+        <result property="expireTime" column="expire_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <select id="selectByUserId" resultMap="userPackageResultMap">
+        select id, user_id, package_id, package_name, bandwidth, traffic_limit, price, status, start_time, expire_time, remark
+        from user_package
+        where user_id = #{userId}
+        order by start_time desc, id desc
+    </select>
+
+    <insert id="insert" parameterType="com.example.entity.UserPackage" useGeneratedKeys="true" keyProperty="id">
+        insert into user_package (user_id, package_id, package_name, bandwidth, traffic_limit, price, status, start_time, expire_time, remark)
+        values (#{userId}, #{packageId}, #{packageName}, #{bandwidth}, #{trafficLimit}, #{price}, #{status}, #{startTime}, #{expireTime}, #{remark})
+    </insert>
+
+</mapper>
+
+
